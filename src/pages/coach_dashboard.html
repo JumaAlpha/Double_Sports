@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Dashboard</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        .sidebar {
+            background-color: var(--dark);
+            color: white;
+            padding: 20px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .badge-success {
+            background-color: #d5f5e3;
+            color: var(--success);
+        }
+        .badge-warning {
+            background-color: #fdebd0;
+            color: var(--warning);
+        }
+        .badge-danger {
+            background-color: #fadbd8;
+            color: var(--danger);
+        }
+        .badge-info {
+            background-color: #d6eaf8;
+            color: var(--primary);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            padding: 8px 15px;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+        .nav-link {
+            display: block;
+            color: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            text-decoration: none;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 5px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stat-card h3 {
+            margin-top: 0;
+            color: var(--dark);
+        }
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .progress-bar {
+            height: 5px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .tab.active {
+            border-bottom: 2px solid var(--primary);
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Coach Dashboard</h2>
+            <div style="margin-top: 30px;">
+                <a href="#" class="nav-link active">Athlete Overview</a>
+                <a href="#" class="nav-link">Workout Plans</a>
+                <a href="#" class="nav-link">Progress Reports</a>
+                <a href="#" class="nav-link">Modification Requests</a>
+                <a href="#" class="nav-link">Messages</a>
+            </div>
+            <div style="margin-top: 30px;">
+                <div style="color: rgba(255,255,255,0.7); font-size: 0.9em;">ACTIVE ATHLETES</div>
+                <a href="#" class="nav-link">Sarah Johnson</a>
+                <a href="#" class="nav-link">Mike Peterson</a>
+                <a href="#" class="nav-link">Alex Chen</a>
+                <a href="#" class="nav-link">Emma Williams</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1>Athlete Monitoring</h1>
+                <div>
+                    <select style="padding: 8px; border-radius: 3px; border: 1px solid #ddd;">
+                        <option>Current Week</option>
+                        <option>Last Week</option>
+                        <option>Last 2 Weeks</option>
+                        <option>Custom Range...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Workouts Completed</h3>
+                    <div class="value">12</div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 80%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: #666;">15 planned</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Adherence Rate</h3>
+                    <div class="value">85%</div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 85%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: #666;">+5% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Avg. Intensity</h3>
+                    <div class="value">Medium</div>
+                    <div style="margin-top: 10px;">
+                        <span class="badge badge-success">High: 4</span>
+                        <span class="badge badge-info">Medium: 7</span>
+                        <span class="badge badge-warning">Low: 1</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Modification Requests</h3>
+                    <div class="value">3</div>
+                    <div style="margin-top: 10px;">
+                        <span class="badge badge-warning">Pending: 2</span>
+                        <span class="badge badge-success">Approved: 1</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Workout Compliance</h2>
+                <div class="tabs">
+                    <div class="tab active" data-tab="all">All Athletes</div>
+                    <div class="tab" data-tab="sarah">Sarah Johnson</div>
+                    <div class="tab" data-tab="mike">Mike Peterson</div>
+                    <div class="tab" data-tab="alex">Alex Chen</div>
+                </div>
+                
+                <div class="tab-content active" id="all">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Athlete</th>
+                                <th>Plan</th>
+                                <th>Completed</th>
+                                <th>Adherence</th>
+                                <th>Last Activity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Sarah Johnson</td>
+                                <td>Marathon Prep - Week 5</td>
+                                <td>5/6</td>
+                                <td>
+                                    <div class="progress-bar" style="width: 100px; display: inline-block;">
+                                        <div class="progress" style="width: 83%"></div>
+                                    </div>
+                                    <span style="margin-left: 5px;">83%</span>
+                                </td>
+                                <td>Today, 8:45 AM</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Mike Peterson</td>
+                                <td>Sprint Training - Week 2</td>
+                                <td>3/5</td>
+                                <td>
+                                    <div class="progress-bar" style="width: 100px; display: inline-block;">
+                                        <div class="progress" style="width: 60%"></div>
+                                    </div>
+                                    <span style="margin-left: 5px;">60%</span>
+                                </td>
+                                <td>Yesterday, 5:30 PM</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Alex Chen</td>
+                                <td>Endurance Building</td>
+                                <td>4/4</td>
+                                <td>
+                                    <div class="progress-bar" style="width: 100px; display: inline-block;">
+                                        <div class="progress" style="width: 100%"></div>
+                                    </div>
+                                    <span style="margin-left: 5px;">100%</span>
+                                </td>
+                                <td>Today, 7:15 AM</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="tab-content" id="sarah">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Planned Workout</th>
+                                <th>Logged Workout</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mon, Jun 12</td>
+                                <td>Long Run (90min, Medium)</td>
+                                <td>85min, Medium</td>
+                                <td><span class="badge badge-success">Completed</span></td>
+                                <td>Felt strong, good pace</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tue, Jun 13</td>
+                                <td>Recovery Swim (45min, Low)</td>
+                                <td>40min, Low</td>
+                                <td><span class="badge badge-success">Completed</span></td>
+                                <td>Easy swim as planned</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">Details</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Wed, Jun 14</td>
+                                <td>Interval Training (60min, High)</td>
+                                <td>Not completed</td>
+                                <td><span class="badge badge-danger">Missed</span></td>
+                                <td>Was sick, couldn't train</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Pending Actions</h2>
+                <div class="tabs">
+                    <div class="tab active" data-tab="modifications">Modification Requests (2)</div>
+                    <div class="tab" data-tab="approvals">Logs to Approve (1)</div>
+                </div>
+                
+                <div class="tab-content active" id="modifications">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Athlete</th>
+                                <th>Workout Date</th>
+                                <th>Original Entry</th>
+                                <th>Requested Changes</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mike Peterson</td>
+                                <td>Jun 10</td>
+                                <td>5km Run, 30min</td>
+                                <td>Change to 6km, 35min</td>
+                                <td>Forgot to include warm-up</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">Approve</button>
+                                    <button class="btn btn-sm" style="background-color: #eee;">Reject</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Sarah Johnson</td>
+                                <td>Jun 11</td>
+                                <td>Missed workout</td>
+                                <td>Mark as completed</td>
+                                <td>Forgot to log, have GPS data</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">Approve</button>
+                                    <button class="btn btn-sm" style="background-color: #eee;">Reject</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="tab-content" id="approvals">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Athlete</th>
+                                <th>Date</th>
+                                <th>Workout</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Alex Chen</td>
+                                <td>Jun 14</td>
+                                <td>Tempo Run (50min, Medium)</td>
+                                <td><span class="badge badge-warning">Pending</span></td>
+                                <td>Modified duration to 45min</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">Review</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workout Detail Modal -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <h2>Workout Details</h2>
+            <div id="modal-workout-details">
+                <!-- Content will be loaded here -->
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button id="close-modal-btn" class="btn" style="background-color: #eee;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data
+        const mockAthletes = [
+            { id: 1, name: "Sarah Johnson", plan: "Marathon Prep - Week 5", completed: 5, total: 6, adherence: 83, lastActivity: "Today, 8:45 AM" },
+            { id: 2, name: "Mike Peterson", plan: "Sprint Training - Week 2", completed: 3, total: 5, adherence: 60, lastActivity: "Yesterday, 5:30 PM" },
+            { id: 3, name: "Alex Chen", plan: "Endurance Building", completed: 4, total: 4, adherence: 100, lastActivity: "Today, 7:15 AM" }
+        ];
+
+        const mockWorkouts = {
+            sarah: [
+                { date: "Mon, Jun 12", planned: "Long Run (90min, Medium)", logged: "85min, Medium", status: "completed", notes: "Felt strong, good pace" },
+                { date: "Tue, Jun 13", planned: "Recovery Swim (45min, Low)", logged: "40min, Low", status: "completed", notes: "Easy swim as planned" },
+                { date: "Wed, Jun 14", planned: "Interval Training (60min, High)", logged: "Not completed", status: "missed", notes: "Was sick, couldn't train" }
+            ],
+            mike: [
+                { date: "Mon, Jun 12", planned: "Sprint Intervals (45min, High)", logged: "50min, High", status: "completed", notes: "Added extra interval" },
+                { date: "Tue, Jun 13", planned: "Rest Day", logged: "Rest Day", status: "completed", notes: "" },
+                { date: "Wed, Jun 14", planned: "Hill Repeats (60min, High)", logged: "Not completed", status: "missed", notes: "Travel day" }
+            ],
+            alex: [
+                { date: "Mon, Jun 12", planned: "Long Run (120min, Medium)", logged: "120min, Medium", status: "completed", notes: "Perfect pace" },
+                { date: "Tue, Jun 13", planned: "Cross Training (60min, Medium)", logged: "60min, Medium", status: "completed", notes: "Cycling session" },
+                { date: "Wed, Jun 14", planned: "Tempo Run (50min, Medium)", logged: "45min, Medium", status: "pending", notes: "Modified duration" }
+            ]
+        };
+
+        const mockModRequests = [
+            { athlete: "Mike Peterson", date: "Jun 10", original: "5km Run, 30min", changes: "6km, 35min", reason: "Forgot to include warm-up" },
+            { athlete: "Sarah Johnson", date: "Jun 11", original: "Missed workout", changes: "Mark as completed", reason: "Forgot to log, have GPS data" }
+        ];
+
+        // DOM Elements
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const detailModal = document.getElementById('detail-modal');
+        const modalContent = document.getElementById('modal-workout-details');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // Initialize the page
+        function initPage() {
+            setupEventListeners();
+        }
+
+        // Tab switching functionality
+        function setupEventListeners() {
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+
+            // Modal close button
+            closeModalBtn.addEventListener('click', () => {
+                detailModal.style.display = 'none';
+            });
+
+            // Close modal when clicking outside
+            window.addEventListener('click', (event) => {
+                if (event.target === detailModal) {
+                    detailModal.style.display = 'none';
+                }
+            });
+
+            // Simulate "View" button clicks (would be connected to real data in production)
+            document.querySelectorAll('.btn').forEach(btn => {
+                if (btn.textContent.includes('View') || btn.textContent.includes('Details')) {
+                    btn.addEventListener('click', () => {
+                        openWorkoutDetailModal();
+                    });
+                }
+            });
+        }
+
+        // Open workout detail modal
+        function openWorkoutDetailModal() {
+            // In a real app, this would load specific workout data
+            modalContent.innerHTML = `
+                <h3>Long Run - June 12</h3>
+                <p><strong>Athlete:</strong> Sarah Johnson</p>
+                <p><strong>Planned:</strong> 90 minutes at medium intensity</p>
+                <p><strong>Logged:</strong> 85 minutes at medium intensity</p>
+                <p><strong>Status:</strong> <span class="badge badge-success">Completed</span></p>
+                <p><strong>Notes:</strong> Felt strong throughout the run. Maintained consistent pace. Weather was ideal.</p>
+                <p><strong>Submitted:</strong> June 12, 2023 at 9:15 AM</p>
+                
+                <div style="margin-top: 20px;">
+                    <h4>Coach Actions</h4>
+                    <button class="btn btn-primary">Add Feedback</button>
+                    <button class="btn" style="background-color: #eee; margin-left: 10px;">Request Correction</button>
+                </div>
+            `;
+            detailModal.style.display = 'flex';
+        }
+
+        // Initialize the page when loaded
+        window.onload = initPage;
+    </script>
+</body>
+</html>

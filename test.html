@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athlete Dashboard - Daily View</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        .sidebar {
+            background-color: var(--dark);
+            color: white;
+            padding: 20px;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .badge-success {
+            background-color: #d5f5e3;
+            color: var(--success);
+        }
+        .badge-warning {
+            background-color: #fdebd0;
+            color: var(--warning);
+        }
+        .badge-danger {
+            background-color: #fadbd8;
+            color: var(--danger);
+        }
+        .badge-info {
+            background-color: #d6eaf8;
+            color: var(--primary);
+        }
+        .btn {
+            padding: 8px 15px;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+        .nav-link {
+            display: block;
+            color: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            text-decoration: none;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 5px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stat-card h3 {
+            margin-top: 0;
+            color: var(--dark);
+        }
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .progress-bar {
+            height: 5px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 500px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        .workout-card {
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: white;
+            border-radius: 3px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .workout-card.completed {
+            border-left-color: var(--success);
+        }
+        .workout-card.missed {
+            border-left-color: var(--danger);
+        }
+        .workout-card.pending {
+            border-left-color: var(--warning);
+        }
+        .daily-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .daily-navigation h2 {
+            margin: 0;
+            color: var(--dark);
+        }
+        .daily-navigation .nav-buttons button {
+            margin-left: 10px;
+        }
+        .daily-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .planned-workout, .logged-workout {
+            padding: 15px;
+            border-radius: 5px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .planned-workout {
+            border-left: 4px solid var(--primary);
+        }
+        .logged-workout.completed {
+            border-left: 4px solid var(--success);
+        }
+        .logged-workout.missed {
+            border-left: 4px solid var(--danger);
+        }
+        .logged-workout.pending {
+            border-left: 4px solid var(--warning);
+        }
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        .week-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .week-selector button {
+            margin: 0 5px;
+        }
+        .day-pills {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .day-pill {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background-color: #eee;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .day-pill.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        .day-pill.today {
+            border: 2px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Athlete Dashboard</h2>
+            <div style="margin-top: 30px;">
+                <a href="#" class="nav-link active">Daily View</a>
+                <a href="#" class="nav-link">Weekly Overview</a>
+                <a href="#" class="nav-link">Progress</a>
+                <a href="#" class="nav-link">Messages</a>
+                <a href="#" class="nav-link">Settings</a>
+            </div>
+            <div style="margin-top: 30px;">
+                <div style="color: rgba(255,255,255,0.7); font-size: 0.9em;">MY COACH</div>
+                <a href="#" class="nav-link">Coach Johnson</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1>My Training Plan</h1>
+                <div>
+                    <span class="badge badge-info">Week 3 of 12</span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Week Completion</h3>
+                    <div class="value">75%</div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 75%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: #666;">3 of 4 workouts</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Adherence Rate</h3>
+                    <div class="value">85%</div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 85%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: #666;">+5% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Coach Feedback</h3>
+                    <div class="value">4.5★</div>
+                    <div style="margin-top: 10px;">
+                        <span class="badge badge-success">Last: "Great effort on intervals!"</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="week-selector">
+                <button class="btn" id="prev-week">&lt; Previous Week</button>
+                <span style="padding: 8px 15px;">Week of June 12 - June 18</span>
+                <button class="btn" id="next-week">Next Week &gt;</button>
+            </div>
+
+            <div class="day-pills">
+                <!-- Day pills will be inserted here by JavaScript -->
+            </div>
+
+            <div class="card">
+                <div class="daily-navigation">
+                    <h2 id="current-day">Monday, June 12</h2>
+                    <div class="nav-buttons">
+                        <button class="btn" id="prev-day">&lt; Previous</button>
+                        <button class="btn" id="next-day">Next &gt;</button>
+                    </div>
+                </div>
+
+                <div class="daily-details">
+                    <div class="planned-workout">
+                        <h3>Planned Workout</h3>
+                        <div id="planned-content">
+                            <!-- Planned workout details will be inserted here -->
+                        </div>
+                    </div>
+                    <div class="logged-workout" id="logged-container">
+                        <h3>Your Log</h3>
+                        <div id="logged-content">
+                            <!-- Logged workout details will be inserted here -->
+                        </div>
+                        <div class="action-buttons" id="action-buttons">
+                            <!-- Action buttons will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Workout Modal -->
+    <div id="log-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Log Workout</h2>
+            <div id="modal-plan-details">
+                <!-- Planned workout details will appear here -->
+            </div>
+            
+            <div class="form-group">
+                <label for="actual-duration">Actual Duration (minutes):</label>
+                <input type="number" id="actual-duration" min="1" max="300">
+            </div>
+            
+            <div class="form-group">
+                <label for="actual-intensity">Intensity:</label>
+                <select id="actual-intensity">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="workout-notes">Notes (required if missed/modified):</label>
+                <textarea id="workout-notes" rows="3"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="modified-checkbox"> 
+                    I modified the planned workout
+                </label>
+            </div>
+            
+            <button id="submit-workout-btn" class="btn btn-primary">Submit Workout</button>
+            <button id="cancel-modal-btn" class="btn" style="background-color: #eee; margin-left: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Missed Workout Modal -->
+    <div id="missed-modal" class="modal">
+        <div class="modal-content">
+            <h2>Report Missed Workout</h2>
+            <p>You're reporting that you didn't complete your workout on <strong id="missed-date"></strong></p>
+            
+            <div class="form-group">
+                <label for="missed-reason">Reason (required):</label>
+                <textarea id="missed-reason" rows="3" required></textarea>
+            </div>
+            
+            <button id="submit-missed-btn" class="btn btn-primary">Submit</button>
+            <button id="cancel-missed-btn" class="btn" style="background-color: #eee; margin-left: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Modification Request Modal -->
+    <div id="modification-modal" class="modal">
+        <div class="modal-content">
+            <h2>Request Workout Modification</h2>
+            <p>You're requesting to edit your workout from <strong id="mod-date"></strong></p>
+            
+            <div class="form-group">
+                <label for="mod-reason">Reason for modification (required):</label>
+                <textarea id="mod-reason" rows="3" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="mod-duration">New Duration (minutes):</label>
+                <input type="number" id="mod-duration" min="1" max="300">
+            </div>
+            
+            <div class="form-group">
+                <label>New Intensity:</label>
+                <select id="mod-intensity">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            
+            <button id="submit-mod-btn" class="btn btn-primary">Submit Request</button>
+            <button id="cancel-mod-btn" class="btn" style="background-color: #eee; margin-left: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data
+        const mockAthlete = {
+            name: "Sarah Johnson",
+            coach: "Coach Johnson",
+            currentPlan: "Marathon Prep - Week 5",
+            weekCompletion: 75,
+            adherenceRate: 85,
+            coachRating: 4.5,
+            lastFeedback: "Great effort on intervals! Maintain that pace for your long runs."
+        };
+
+        const mockWorkouts = [
+            {
+                id: 1,
+                date: "2023-06-12",
+                day: "Monday",
+                activity: "Long Run",
+                plannedDuration: 90,
+                plannedIntensity: "medium",
+                status: "completed",
+                actualDuration: 85,
+                actualIntensity: "medium",
+                notes: "Felt strong, maintained good pace throughout",
+                submissionType: "athlete-submitted"
+            },
+            {
+                id: 2,
+                date: "2023-06-13",
+                day: "Tuesday",
+                activity: "Recovery Swim",
+                plannedDuration: 45,
+                plannedIntensity: "low",
+                status: "completed",
+                actualDuration: 40,
+                actualIntensity: "low",
+                notes: "Easy swim as planned",
+                submissionType: "athlete-submitted"
+            },
+            {
+                id: 3,
+                date: "2023-06-14",
+                day: "Wednesday",
+                activity: "Interval Training",
+                plannedDuration: 60,
+                plannedIntensity: "high",
+                status: "not_completed",
+                actualDuration: 0,
+                actualIntensity: null,
+                notes: "Was sick, couldn't train",
+                submissionType: "athlete-submitted"
+            },
+            {
+                id: 4,
+                date: "2023-06-15",
+                day: "Thursday",
+                activity: "Tempo Run",
+                plannedDuration: 50,
+                plannedIntensity: "medium",
+                status: "pending",
+                actualDuration: null,
+                actualIntensity: null,
+                notes: "",
+                submissionType: "auto-flagged"
+            },
+            {
+                id: 5,
+                date: "2023-06-16",
+                day: "Friday",
+                activity: "Rest Day",
+                plannedDuration: 0,
+                plannedIntensity: null,
+                status: null,
+                actualDuration: null,
+                actualIntensity: null,
+                notes: "",
+                submissionType: null
+            },
+            {
+                id: 6,
+                date: "2023-06-17",
+                day: "Saturday",
+                activity: "Long Bike",
+                plannedDuration: 120,
+                plannedIntensity: "medium",
+                status: null,
+                actualDuration: null,
+                actualIntensity: null,
+                notes: "",
+                submissionType: null
+            },
+            {
+                id: 7,
+                date: "2023-06-18",
+                day: "Sunday",
+                activity: "Recovery Run",
+                plannedDuration: 40,
+                plannedIntensity: "low",
+                status: null,
+                actualDuration: null,
+                actualIntensity: null,
+                notes: "",
+                submissionType: null
+            }
+        ];
+
+        // Current date tracking
+        let currentDate = new Date("2023-06-12");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // DOM Elements
+        const currentDayElement = document.getElementById('current-day');
+        const plannedContent = document.getElementById('planned-content');
+        const loggedContent = document.getElementById('logged-content');
+        const loggedContainer = document.getElementById('logged-container');
+        const actionButtons = document.getElementById('action-buttons');
+        const dayPillsContainer = document.querySelector('.day-pills');
+        const prevDayBtn = document.getElementById('prev-day');
+        const nextDayBtn = document.getElementById('next-day');
+        const prevWeekBtn = document.getElementById('prev-week');
+        const nextWeekBtn = document.getElementById('next-week');
+
+        // Initialize the page
+        function initPage() {
+            renderDayPills();
+            updateDailyView();
+            setupEventListeners();
+        }
+
+        // Render day pills for the week
+        function renderDayPills() {
+            dayPillsContainer.innerHTML = '';
+            
+            // Get start of week (Sunday)
+            const startOfWeek = new Date(currentDate);
+            startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+            
+            // Create pills for each day of the week
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(startOfWeek);
+                day.setDate(startOfWeek.getDate() + i);
+                
+                const dayPill = document.createElement('div');
+                dayPill.className = 'day-pill';
+                
+                // Highlight current day in view
+                if (day.toDateString() === currentDate.toDateString()) {
+                    dayPill.classList.add('active');
+                }
+                
+                // Highlight today
+                if (day.toDateString() === today.toDateString()) {
+                    dayPill.classList.add('today');
+                }
+                
+                dayPill.textContent = day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                dayPill.dataset.date = day.toISOString().split('T')[0];
+                
+                dayPill.addEventListener('click', () => {
+                    currentDate = new Date(dayPill.dataset.date);
+                    updateDailyView();
+                    document.querySelectorAll('.day-pill').forEach(pill => pill.classList.remove('active'));
+                    dayPill.classList.add('active');
+                });
+                
+                dayPillsContainer.appendChild(dayPill);
+            }
+        }
+
+        // Update daily view with current date data
+        function updateDailyView() {
+            const dateStr = currentDate.toISOString().split('T')[0];
+            const workout = mockWorkouts.find(w => w.date === dateStr) || {};
+            
+            // Update current day display
+            currentDayElement.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            
+            // Update planned workout
+            if (workout.activity) {
+                plannedContent.innerHTML = `
+                    <p><strong>Activity:</strong> ${workout.activity}</p>
+                    <p><strong>Duration:</strong> ${workout.plannedDuration || '0'} minutes</p>
+                    <p><strong>Intensity:</strong> ${workout.plannedIntensity || 'Rest day'}</p>
+                `;
+            } else {
+                plannedContent.innerHTML = `<div class="empty-state">No workout planned for this day</div>`;
+            }
+            
+            // Update logged workout
+            if (workout.status) {
+                loggedContainer.className = `logged-workout ${workout.status}`;
+                
+                let statusBadge = '';
+                if (workout.status === 'completed') {
+                    statusBadge = '<span class="badge badge-success">Completed</span>';
+                } else if (workout.status === 'not_completed') {
+                    statusBadge = '<span class="badge badge-danger">Missed</span>';
+                } else if (workout.status === 'pending') {
+                    statusBadge = '<span class="badge badge-warning">Pending</span>';
+                }
+                
+                loggedContent.innerHTML = `
+                    <p><strong>Status:</strong> ${statusBadge}</p>
+                    ${workout.actualDuration !== null ? `<p><strong>Duration:</strong> ${workout.actualDuration} minutes</p>` : ''}
+                    ${workout.actualIntensity ? `<p><strong>Intensity:</strong> ${workout.actualIntensity}</p>` : ''}
+                    ${workout.notes ? `<p><strong>Notes:</strong> ${workout.notes}</p>` : ''}
+                `;
+            } else {
+                loggedContainer.className = 'logged-workout';
+                loggedContent.innerHTML = `<div class="empty-state">No workout logged for this day</div>`;
+            }
+            
+            // Update action buttons
+            updateActionButtons(workout);
+        }
+
+        // Update action buttons based on workout status and date
+        function updateActionButtons(workout) {
+            actionButtons.innerHTML = '';
+            
+            const dateStr = currentDate.toISOString().split('T')[0];
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+            
+            // Check if this is today or yesterday (can log/edit)
+            if (dateStr === today.toISOString().split('T')[0] || dateStr === yesterdayStr) {
+                if (!workout.status || workout.status === 'pending') {
+                    // Can log workout
+                    const logBtn = document.createElement('button');
+                    logBtn.className = 'btn btn-primary';
+                    logBtn.textContent = 'Log Workout';
+                    logBtn.addEventListener('click', () => openLogModal(workout));
+                    actionButtons.appendChild(logBtn);
+                    
+                    // Can report missed
+                    const missedBtn = document.createElement('button');
+                    missedBtn.className = 'btn';
+                    missedBtn.style.backgroundColor = '#eee';
+                    missedBtn.textContent = 'Report Missed';
+                    missedBtn.addEventListener('click', () => openMissedModal(workout));
+                    actionButtons.appendChild(missedBtn);
+                } else {
+                    // Can edit existing log
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-primary';
+                    editBtn.textContent = 'Edit Log';
+                    editBtn.addEventListener('click', () => openLogModal(workout));
+                    actionButtons.appendChild(editBtn);
+                }
+            } 
+            // Check if this is a past day with existing log (can request modification)
+            else if (currentDate < today && workout.status) {
+                const modBtn = document.createElement('button');
+                modBtn.className = 'btn';
+                modBtn.style.backgroundColor = '#eee';
+                modBtn.textContent = 'Request Modification';
+                modBtn.addEventListener('click', () => openModificationModal(workout));
+                actionButtons.appendChild(modBtn);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Day navigation
+            prevDayBtn.addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() - 1);
+                updateDailyView();
+                updateActivePill();
+            });
+            
+            nextDayBtn.addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() + 1);
+                updateDailyView();
+                updateActivePill();
+            });
+            
+            // Week navigation
+            prevWeekBtn.addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() - 7);
+                renderDayPills();
+                updateDailyView();
+            });
+            
+            nextWeekBtn.addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() + 7);
+                renderDayPills();
+                updateDailyView();
+            });
+            
+            // Modal buttons
+            document.getElementById('submit-workout-btn').addEventListener('click', submitWorkout);
+            document.getElementById('cancel-modal-btn').addEventListener('click', () => closeModal(document.getElementById('log-modal')));
+            document.getElementById('submit-missed-btn').addEventListener('click', submitMissedWorkout);
+            document.getElementById('cancel-missed-btn').addEventListener('click', () => closeModal(document.getElementById('missed-modal')));
+            document.getElementById('submit-mod-btn').addEventListener('click', submitModificationRequest);
+            document.getElementById('cancel-mod-btn').addEventListener('click', () => closeModal(document.getElementById('modification-modal')));
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('log-modal')) closeModal(document.getElementById('log-modal'));
+                if (e.target === document.getElementById('missed-modal')) closeModal(document.getElementById('missed-modal'));
+                if (e.target === document.getElementById('modification-modal')) closeModal(document.getElementById('modification-modal'));
+            });
+        }
+
+        // Update active day pill
+        function updateActivePill() {
+            document.querySelectorAll('.day-pill').forEach(pill => {
+                pill.classList.remove('active');
+                if (pill.dataset.date === currentDate.toISOString().split('T')[0]) {
+                    pill.classList.add('active');
+                }
+            });
+        }
+
+        // Open log modal
+        function openLogModal(workout) {
+            document.getElementById('modal-title').textContent = `Log Workout - ${workout.day}`;
+            
+            document.getElementById('modal-plan-details').innerHTML = `
+                <p><strong>Planned Workout:</strong> ${workout.activity}</p>
+                <p><strong>Target Duration:</strong> ${workout.plannedDuration} minutes</p>
+                <p><strong>Target Intensity:</strong> ${workout.plannedIntensity}</p>
+            `;
+            
+            if (workout.status && workout.status !== 'pending') {
+                document.getElementById('actual-duration').value = workout.actualDuration || '';
+                document.getElementById('actual-intensity').value = workout.actualIntensity || 'medium';
+                document.getElementById('workout-notes').value = workout.notes || '';
+                document.getElementById('modified-checkbox').checked = workout.status === 'modified';
+            } else {
+                document.getElementById('actual-duration').value = workout.plannedDuration || '';
+                document.getElementById('actual-intensity').value = workout.plannedIntensity || 'medium';
+                document.getElementById('workout-notes').value = '';
+                document.getElementById('modified-checkbox').checked = false;
+            }
+            
+            document.getElementById('log-modal').dataset.workoutId = workout.id;
+            document.getElementById('log-modal').dataset.date = workout.date;
+            openModal(document.getElementById('log-modal'));
+        }
+
+        // Open missed workout modal
+        function openMissedModal(workout) {
+            const date = new Date(workout.date);
+            document.getElementById('missed-date').textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            document.getElementById('missed-modal').dataset.workoutId = workout.id;
+            document.getElementById('missed-modal').dataset.date = workout.date;
+            openModal(document.getElementById('missed-modal'));
+        }
+
+        // Open modification modal
+        function openModificationModal(workout) {
+            const date = new Date(workout.date);
+            document.getElementById('mod-date').textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            
+            document.getElementById('mod-duration').value = workout.actualDuration || '';
+            document.getElementById('mod-intensity').value = workout.actualIntensity || 'medium';
+            document.getElementById('mod-reason').value = '';
+            
+            document.getElementById('modification-modal').dataset.workoutId = workout.id;
+            document.getElementById('modification-modal').dataset.date = workout.date;
+            openModal(document.getElementById('modification-modal'));
+        }
+
+        // Open modal
+        function openModal(modal) {
+            modal.style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal(modal) {
+            modal.style.display = 'none';
+        }
+
+        // Submit workout
+        function submitWorkout() {
+            const workoutId = parseInt(document.getElementById('log-modal').dataset.workoutId);
+            const date = document.getElementById('log-modal').dataset.date;
+            const notes = document.getElementById('workout-notes').value;
+            const isModified = document.getElementById('modified-checkbox').checked;
+            
+            if (!notes && (isModified || !document.getElementById('actual-duration').value)) {
+                alert("Please provide notes for missed or modified workouts");
+                return;
+            }
+            
+            // In a real app, this would be an API call
+            const workoutIndex = mockWorkouts.findIndex(w => w.id === workoutId);
+            if (workoutIndex !== -1) {
+                mockWorkouts[workoutIndex] = {
+                    ...mockWorkouts[workoutIndex],
+                    actualDuration: parseInt(document.getElementById('actual-duration').value),
+                    actualIntensity: document.getElementById('actual-intensity').value,
+                    notes: notes,
+                    status: document.getElementById('actual-duration').value ? 
+                           (isModified ? 'modified' : 'completed') : 'not_completed',
+                    submissionType: 'athlete-submitted'
+                };
+            }
+            
+            closeModal(document.getElementById('log-modal'));
+            updateDailyView();
+        }
+
+        // Submit missed workout
+        function submitMissedWorkout() {
+            const workoutId = parseInt(document.getElementById('missed-modal').dataset.workoutId);
+            const date = document.getElementById('missed-modal').dataset.date;
+            const reason = document.getElementById('missed-reason').value;
+            
+            if (!reason) {
+                alert("Please provide a reason for missing the workout");
+                return;
+            }
+            
+            // In a real app, this would be an API call
+            const workoutIndex = mockWorkouts.findIndex(w => w.id === workoutId);
+            if (workoutIndex !== -1) {
+                mockWorkouts[workoutIndex] = {
+                    ...mockWorkouts[workoutIndex],
+                    actualDuration: 0,
+                    actualIntensity: null,
+                    notes: reason,
+                    status: 'not_completed',
+                    submissionType: 'athlete-submitted'
+                };
+            }
+            
+            closeModal(document.getElementById('missed-modal'));
+            updateDailyView();
+        }
+
+        // Submit modification request
+        function submitModificationRequest() {
+            const workoutId = parseInt(document.getElementById('modification-modal').dataset.workoutId);
+            const reason = document.getElementById('mod-reason').value;
+            
+            if (!reason) {
+                alert("Please provide a reason for the modification");
+                return;
+            }
+            
+            // In a real app, this would be an API call
+            alert(`Modification request submitted for workout ${workoutId}. Coach will review your request.`);
+            closeModal(document.getElementById('modification-modal'));
+        }
+
+        // Initialize the page
+        window.onload = initPage;
+    </script>
+</body>
+</html>
